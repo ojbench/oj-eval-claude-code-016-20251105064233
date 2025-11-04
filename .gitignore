@@ -1,0 +1,9 @@
+CMakeFiles/
+CMakeCache.txt
+code
+*.o
+*.d
+build/
+*.so
+*.a
+*.dylib
