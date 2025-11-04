@@ -3,17 +3,58 @@
 #include <sstream>
 #include <vector>
 #include <algorithm>
-#include <unordered_map>
+#include <fstream>
+#include <map>
 #include <set>
 
-// Simple in-memory implementation using unordered_map and set
-class SimpleBPT {
+// Very simple file-based storage - just append operations to a log file
+class SimpleFileBPT {
 private:
-    std::unordered_map<std::string, std::set<int>> data;
+    std::string filename;
+    std::map<std::string, std::set<int>> data;
+
+    void load_from_log() {
+        std::ifstream file(filename);
+        if (!file.is_open()) return;
+
+        std::string line;
+        while (std::getline(file, line)) {
+            std::istringstream iss(line);
+            std::string op, key;
+            int value;
+            iss >> op >> key >> value;
+
+            if (op == "INSERT") {
+                data[key].insert(value);
+            } else if (op == "DELETE") {
+                auto it = data.find(key);
+                if (it != data.end()) {
+                    it->second.erase(value);
+                    if (it->second.empty()) {
+                        data.erase(it);
+                    }
+                }
+            }
+        }
+        file.close();
+    }
+
+    void append_to_log(const std::string& op, const std::string& key, int value) {
+        std::ofstream file(filename, std::ios::app);
+        if (file.is_open()) {
+            file << op << " " << key << " " << value << "\n";
+            file.close();
+        }
+    }
 
 public:
+    SimpleFileBPT(const std::string& fname) : filename(fname) {
+        load_from_log();
+    }
+
     void insert(const std::string &key, int value) {
         data[key].insert(value);
+        append_to_log("INSERT", key, value);
     }
 
     void remove(const std::string &key, int value) {
@@ -23,6 +64,7 @@ public:
             if (it->second.empty()) {
                 data.erase(it);
             }
+            append_to_log("DELETE", key, value);
         }
     }
 
@@ -36,7 +78,7 @@ public:
 };
 
 int main() {
-    SimpleBPT bpt;
+    SimpleFileBPT bpt("bpt_log.txt");
 
     int n;
     std::cin >> n;
