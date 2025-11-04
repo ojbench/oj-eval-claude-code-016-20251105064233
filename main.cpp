@@ -3,13 +3,13 @@
 #include <sstream>
 #include <vector>
 #include <algorithm>
-#include <map>
+#include <unordered_map>
 #include <set>
 
-// Simple in-memory solution for now - we'll optimize later if needed
+// Simple in-memory implementation using unordered_map and set
 class SimpleBPT {
 private:
-    std::map<std::string, std::set<int>> data;
+    std::unordered_map<std::string, std::set<int>> data;
 
 public:
     void insert(const std::string &key, int value) {
